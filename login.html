@@ -14,13 +14,15 @@
 <link rel="apple-touch-icon" href="./resource/panel/apple-touch-icon.png">
 <link rel="stylesheet" href="./resource/css/panelapp.css">
 <link rel="stylesheet" href="./resource/css/fbtest.css">
+<style>.ltab{display:grid;grid-template-columns:1fr 1fr;margin:-34px -30px 22px;border-bottom:1px solid var(--line)}.ltab button{height:50px;border:0;border-bottom:3px solid transparent;background:var(--bg);font:inherit;font-size:15px;font-weight:600;color:var(--sub);cursor:pointer}.ltab button:first-child{border-top-left-radius:var(--r)}.ltab button:last-child{border-top-right-radius:var(--r);border-left:1px solid var(--line)}.ltab button.on{background:#fff;color:var(--pri);border-bottom-color:var(--pri)}.ltab button:focus-visible{outline:3px solid #f2a900;outline-offset:-3px}@media (max-width:640px){.ltab{margin:-26px -20px 18px}.ltab button{font-size:14px}}</style>
 </head>
 <body>
 <div class="fbtest" role="note">시험용 화면 (운영 시스템과 별도 저장)</div>
 <header class="shd"><div class="shd-in"><img class="slogo" src="./resource/images/cppr_logo.svg" alt="민자철도관리지원센터" width="308" height="35"><span class="ssvc">현장체험평가단</span></div></header>
 <div id="app">
-<div class="login"><form class="lcard" id="lForm" autocomplete="on">
-  <h1>현장체험평가단 운영시스템</h1>
+<div class="login"><form class="lcard" id="lForm" autocomplete="on" novalidate>
+  <div class="ltab" role="tablist"><button type="button" role="tab" id="tP" class="on" aria-selected="true">현장체험평가단</button><button type="button" role="tab" id="tS" aria-selected="false">사업자, 센터 담당자</button></div>
+  <h1 id="lH">현장체험평가단 운영시스템</h1>
   <div class="lsub" id="lSub">발급받은 사업자, 계정 번호와 비밀번호로 로그인</div>
   <div id="lgIn">
     <label class="f" for="lOrg">사업자</label>
@@ -35,11 +37,21 @@
     <div class="lerr" id="lErr" role="alert"></div>
     <button class="btn pri wide" id="lBtn" type="submit">로그인</button>
     <p class="lhelp">비밀번호를 잊었거나 계정이 잠긴 경우 센터로 문의하시기 바랍니다. (<a href="tel:044-211-3383">044-211-3383</a>)</p>
-    <div class="linst" id="pwaInst" hidden>
+
+  </div>
+  <div id="lgStf" hidden>
+    <label class="f" for="sId">아이디</label>
+    <div class="ifield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><input class="in" id="sId" autocomplete="username" autocapitalize="off" spellcheck="false"></div>
+    <label class="f" for="sPw">비밀번호</label>
+    <div class="ifield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><input class="in" id="sPw" type="password" autocomplete="current-password"></div>
+    <div class="lerr" id="sErr" role="alert"></div>
+    <button class="btn pri wide" id="sBtn" type="submit">로그인</button>
+    <p class="lhelp">사업자는 신고 조치 화면, 센터는 신고 관리 화면으로 이동합니다.</p>
+  </div>
+  <div class="linst" id="pwaInst" hidden>
       <button class="btn wide" id="pwaBtn" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>앱 설치</button>
       <p class="linst-t" id="pwaTip" hidden></p>
     </div>
-  </div>
   <div id="lgChg" hidden>
     <div class="guide" style="margin:0 0 6px">임시 비밀번호로 로그인했습니다. 개인 비밀번호로 변경을 권장합니다.</div>
     <label class="f" for="cPw1">새 비밀번호</label>
@@ -62,6 +74,6 @@
 <script src="./resource/js/panelops.js"></script>
 <script src="./resource/js/fbapi.js"></script>
 <script src="./resource/panel/pwa.js"></script>
-<script>(function(){const $=id=>document.getElementById(id);let tmpPw="";const err=(el,m)=>{el.textContent=m};$("lForm").addEventListener("submit",(async ev=>{ev.preventDefault();if(!$("lgChg").hidden){$("cBtn").click();return}const org=$("lOrg").value,no=$("lNo").value.trim(),pw=$("lPw").value;["lOrg","lNo","lPw"].forEach((k=>$(k).classList.remove("err")));if(!org){$("lOrg").classList.add("err");err($("lErr"),"사업자를 선택하세요.");$("lOrg").focus();return}if(!/^\d{1,4}$/.test(no)){$("lNo").classList.add("err");err($("lErr"),"계정 번호를 숫자로 입력하세요. (예: 023)");$("lNo").focus();return}if(!pw){$("lPw").classList.add("err");err($("lErr"),"비밀번호를 입력하세요.");$("lPw").focus();return}$("lBtn").disabled=true;err($("lErr"),"");const r=await POPS.post("/ops/panel/login.json",{railwyid:org,no:no,pw:pw});$("lBtn").disabled=false;if(!r.ok){err($("lErr"),r.msg||"로그인하지 못했습니다.");$("lPw").value="";$("lPw").classList.add("err");$("lPw").focus();return}if(r.user&&r.user.must){tmpPw=pw;$("lgIn").hidden=true;$("lgChg").hidden=false;$("lSub").textContent=r.user.nm+" 비밀번호 변경";$("cPw1").focus();return}location.href="app.html"}));$("cBtn").addEventListener("click",(async()=>{const p1=$("cPw1").value,p2=$("cPw2").value;["cPw1","cPw2"].forEach((k=>$(k).classList.remove("err")));if(!p1){$("cPw1").classList.add("err");err($("cErr"),"새 비밀번호를 입력하세요.");$("cPw1").focus();return}if(p1!==p2){$("cPw2").classList.add("err");err($("cErr"),"새 비밀번호와 확인 입력이 다릅니다.");$("cPw2").focus();return}$("cBtn").disabled=true;err($("cErr"),"");const r=await POPS.post("/ops/panel/pw.json",{cur:tmpPw,pw:p1});$("cBtn").disabled=false;if(!r.ok){err($("cErr"),r.msg||"비밀번호를 바꾸지 못했습니다.");$("cPw1").classList.add("err");$("cPw1").focus();return}location.href="app.html"}));$("cLater").addEventListener("click",(()=>{location.href="app.html"}));$("lOrg").focus()})()</script>
+<script>(function(){const $=id=>document.getElementById(id);let tmpPw="";const err=(el,m)=>{el.textContent=m};const mode=m=>{const st=m==="s";$("tP").classList.toggle("on",!st);$("tS").classList.toggle("on",st);$("tP").setAttribute("aria-selected",String(!st));$("tS").setAttribute("aria-selected",String(st));$("lgChg").hidden=true;$("lgIn").hidden=st;$("lgStf").hidden=!st;$("lH").textContent=st?"사업자 조치, 센터 관리":"현장체험평가단 운영시스템";$("lSub").textContent=st?"발급받은 아이디와 비밀번호로 로그인":"발급받은 사업자, 계정 번호와 비밀번호로 로그인";(st?$("sId"):$("lOrg")).focus()};$("tP").addEventListener("click",(()=>mode("p")));$("tS").addEventListener("click",(()=>mode("s")));$("lForm").addEventListener("submit",(async ev=>{ev.preventDefault();if(!$("lgStf").hidden){const id=$("sId").value.trim(),pw=$("sPw").value;["sId","sPw"].forEach((k=>$(k).classList.remove("err")));if(!id){$("sId").classList.add("err");err($("sErr"),"아이디를 입력하세요.");$("sId").focus();return}if(!pw){$("sPw").classList.add("err");err($("sErr"),"비밀번호를 입력하세요.");$("sPw").focus();return}$("sBtn").disabled=true;err($("sErr"),"");let r;try{r=await FBAPI.staffLogin(id,pw)}catch(e){r={ok:false,msg:"서버에 연결하지 못했습니다. 연결을 확인한 뒤 다시 시도해 주세요."}}$("sBtn").disabled=false;if(!r.ok){err($("sErr"),r.msg);$("sPw").value="";$("sPw").classList.add("err");$("sPw").focus();return}location.href=r.g==="center"?"center.html":"corp.html";return}if(!$("lgChg").hidden){$("cBtn").click();return}const org=$("lOrg").value,no=$("lNo").value.trim(),pw=$("lPw").value;["lOrg","lNo","lPw"].forEach((k=>$(k).classList.remove("err")));if(!org){$("lOrg").classList.add("err");err($("lErr"),"사업자를 선택하세요.");$("lOrg").focus();return}if(!/^\d{1,4}$/.test(no)){$("lNo").classList.add("err");err($("lErr"),"계정 번호를 숫자로 입력하세요. (예: 023)");$("lNo").focus();return}if(!pw){$("lPw").classList.add("err");err($("lErr"),"비밀번호를 입력하세요.");$("lPw").focus();return}$("lBtn").disabled=true;err($("lErr"),"");const r=await POPS.post("/ops/panel/login.json",{railwyid:org,no:no,pw:pw});$("lBtn").disabled=false;if(!r.ok){err($("lErr"),r.msg||"로그인하지 못했습니다.");$("lPw").value="";$("lPw").classList.add("err");$("lPw").focus();return}if(r.user&&r.user.must){tmpPw=pw;$("lgIn").hidden=true;$("lgChg").hidden=false;$("lSub").textContent=r.user.nm+" 비밀번호 변경";$("cPw1").focus();return}location.href="app.html"}));$("cBtn").addEventListener("click",(async()=>{const p1=$("cPw1").value,p2=$("cPw2").value;["cPw1","cPw2"].forEach((k=>$(k).classList.remove("err")));if(!p1){$("cPw1").classList.add("err");err($("cErr"),"새 비밀번호를 입력하세요.");$("cPw1").focus();return}if(p1!==p2){$("cPw2").classList.add("err");err($("cErr"),"새 비밀번호와 확인 입력이 다릅니다.");$("cPw2").focus();return}$("cBtn").disabled=true;err($("cErr"),"");const r=await POPS.post("/ops/panel/pw.json",{cur:tmpPw,pw:p1});$("cBtn").disabled=false;if(!r.ok){err($("cErr"),r.msg||"비밀번호를 바꾸지 못했습니다.");$("cPw1").classList.add("err");$("cPw1").focus();return}location.href="app.html"}));$("cLater").addEventListener("click",(()=>{location.href="app.html"}));mode(/staff/.test(location.hash)?"s":"p");FBAPI.boot(null).then((m=>{if(m&&m.g)location.replace(m.g==="center"?"center.html":m.g==="spc"?"corp.html":"app.html")})).catch((()=>{}))})()</script>
 </body>
 </html>
